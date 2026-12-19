@@ -1,0 +1,42 @@
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+          # Maven cache turns on once pom.xml exists / кеш Maven включается, когда появится pom.xml
+          cache: ${{ hashFiles('pom.xml') != '' && 'maven' || '' }}
+
+      - name: Build and test (unit + Testcontainers)
+        if: hashFiles('pom.xml') != ''
+        run: mvn -B -ntp verify
+
+      - name: No code yet
+        if: hashFiles('pom.xml') == ''
+        run: echo "No pom.xml yet - build skipped / pom.xml еще нет - сборка пропущена"
+
+      - name: Test reports
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: test-reports
+          path: |
+            target/surefire-reports
+            target/failsafe-reports
+          if-no-files-found: ignore
