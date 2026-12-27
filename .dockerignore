@@ -1,0 +1,7 @@
+# Only what the build needs gets into the image context
+*
+!.mvn
+!mvnw
+!pom.xml
+!src
+**/.DS_Store

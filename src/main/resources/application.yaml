@@ -1,0 +1,14 @@
+spring:
+  application:
+    name: task-service
+  # Defaults for running on the host; docker-compose.yml overrides them with environment variables
+  datasource:
+    url: jdbc:postgresql://localhost:5432/tasks
+    username: tasks
+    password: tasks
+  kafka:
+    bootstrap-servers: localhost:9092
+  jpa:
+    open-in-view: false
+    hibernate:
+      ddl-auto: validate
