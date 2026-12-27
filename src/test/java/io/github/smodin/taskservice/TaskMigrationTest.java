@@ -9,6 +9,7 @@ import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.context.annotation.Import;
+import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.dao.DuplicateKeyException;
 import org.springframework.jdbc.core.JdbcTemplate;
 
@@ -42,8 +43,19 @@ class TaskMigrationTest {
                 .isInstanceOf(DuplicateKeyException.class);
     }
 
+    @Test
+    void zeroDurationIsRejected() {
+        assertThatThrownBy(() -> insertTask(UUID.randomUUID(), 0L))
+                .isInstanceOf(DataIntegrityViolationException.class)
+                .hasMessageContaining("tasks_duration_check");
+    }
+
     private void insertTask(UUID eventId) {
+        insertTask(eventId, 1000L);
+    }
+
+    private void insertTask(UUID eventId, long duration) {
         jdbc.update("INSERT INTO tasks (event_id, name, duration) VALUES (?, ?, ?)",
-                eventId, "test task", 1000L);
+                eventId, "test task", duration);
     }
 }
